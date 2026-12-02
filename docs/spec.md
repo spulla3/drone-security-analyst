@@ -1,5 +1,8 @@
 # Feature Spec - Drone Security Analyst Agent
 
+**Author:** Sidhu Vignesh  
+**Project:** FlytBase AI Engineer Assignment  
+
 ## Value to property owners
 
 The agent turns a docked drone's routine patrol into automated security monitoring: it watches telemetry and video frames continuously, remembers what it saw, flags risky behavior in real time, and gives operators evidence-backed answers instead of raw footage.

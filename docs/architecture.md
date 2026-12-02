@@ -22,7 +22,7 @@ flowchart LR
 - **Index (`index.py`)**: SQLite schema for frames, tracks, events, alerts. Supports time/zone/object queries.
 - **Rules (`rules.py`)**: Deterministic rules: `loitering` (person >= 120s), `after_hours_intrusion` (person 22:00–05:00), `re_entry` (same object/zone same day). 10-min cooldown per rule/entity/zone.
 - **Agent (`agent.py`)**: Answers summary/alerts/object/event questions by querying indexed evidence. Returns "no evidence" when nothing matches.
-- **CLI (`cli.py`)**: `run` pipeline and `ask` questions.
+- **CLI (`cli.py`)**: `run` pipeline, `ask` questions, and `frames` query (time/zone/object filters) over indexed evidence.
 
 ## Alert contract
 
