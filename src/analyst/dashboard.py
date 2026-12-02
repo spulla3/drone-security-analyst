@@ -36,59 +36,74 @@ def load_run(out_dir: str | Path) -> Dict[str, Any]:
 def build_dashboard(runs: List[Dict[str, Any]]) -> str:
     data = json.dumps(runs, ensure_ascii=False).replace("</", "<\\/")
     template = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drone Security Analyst · Patrol Review</title>
 <style>
 :root{
   --bg:#f5f6fa; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e6e8ef;
+  --chip:#f3f4f6; --chip-ink:#374151; --row:#f7f8fb;
   --brand:#4f46e5; --brand-soft:#eef2ff;
   --critical:#dc2626; --critical-soft:#fef2f2;
   --warning:#d97706; --warning-soft:#fffbeb;
   --info:#2563eb; --info-soft:#eff6ff;
   --ok:#059669; --ok-soft:#ecfdf5;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);
+  --header:linear-gradient(120deg,#312e81 0%,#4f46e5 55%,#6366f1 100%);
+}
+:root[data-theme="dark"]{
+  --bg:#0b1020; --card:#131b30; --ink:#e8ecf7; --muted:#93a1bd; --line:#24304c;
+  --chip:#1c2740; --chip-ink:#cbd6ea; --row:#18213a;
+  --brand:#818cf8; --brand-soft:#252b58;
+  --critical:#f87171; --critical-soft:#3c1a22;
+  --warning:#fbbf24; --warning-soft:#3a2c14;
+  --info:#60a5fa; --info-soft:#172c4d;
+  --ok:#34d399; --ok-soft:#12332c;
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.12);
+  --header:linear-gradient(120deg,#0b1020 0%,#1e2a5a 55%,#312e81 100%);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
-  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-header{background:linear-gradient(120deg,#312e81 0%,#4f46e5 55%,#6366f1 100%);color:#fff;padding:28px 0}
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+header{background:var(--header);color:#fff;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .head-in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;
   align-items:flex-end;gap:24px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px}
-.logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);
-  display:grid;place-items:center;font-size:20px}
-h1{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:700}
-.tag{opacity:.85;font-size:13px;margin-top:2px}
+.logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);
+  display:grid;place-items:center;font-size:20px;border:1px solid rgba(255,255,255,.12)}
+h1{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:700;color:#fff}
+.tag{opacity:.78;font-size:13px;margin-top:2px;color:#dfe6ff}
+.ctrls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
 .selector{display:flex;flex-direction:column;gap:6px}
-.selector label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
-select{appearance:none;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);
-  border-radius:10px;padding:9px 36px 9px 12px;font-size:14px;font-weight:600;cursor:pointer;
+.selector label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;color:#e6ebff}
+select{appearance:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-radius:10px;padding:9px 36px 9px 12px;font-size:14px;font-weight:600;cursor:pointer;min-width:180px;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat:no-repeat;background-position:right 12px center}
-select option{color:#111827}
+select option{color:#111827;background:#fff}
+.tbtn{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.28);
+  border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.24)}
 .wrap{max-width:1200px;margin:0 auto;padding:24px}
 .rangeline{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:-4px 0 18px;flex-wrap:wrap}
-.dot{width:5px;height:5px;border-radius:50%;background:#c7cbd6}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.5}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
-  box-shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
-.k{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
-  display:flex;align-items:center;gap:7px}
-.k svg{opacity:.55}
+  box-shadow:var(--shadow);transition:background .2s,border-color .2s}
+.k{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .v{font-size:30px;font-weight:750;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
 .card.warn .v{color:var(--warning)} .card.hot .v{color:var(--critical)}
 h2{font-size:15px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:8px}
 h2 .count{background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;
   padding:1px 8px;border-radius:999px}
 .section{margin-bottom:22px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
-  box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
 .alert{border:1px solid var(--line);border-left:4px solid var(--info);border-radius:12px;
-  padding:14px 16px;margin-bottom:12px;background:#fff}
+  padding:14px 16px;margin-bottom:12px;background:var(--card)}
 .alert:last-child{margin-bottom:0}
-.alert.critical{border-left-color:var(--critical);background:linear-gradient(90deg,var(--critical-soft),#fff 42%)}
-.alert.warning{border-left-color:var(--warning);background:linear-gradient(90deg,var(--warning-soft),#fff 42%)}
-.alert.info{border-left-color:var(--info);background:linear-gradient(90deg,var(--info-soft),#fff 42%)}
+.alert.critical{border-left-color:var(--critical);background:linear-gradient(90deg,var(--critical-soft),var(--card) 48%)}
+.alert.warning{border-left-color:var(--warning);background:linear-gradient(90deg,var(--warning-soft),var(--card) 48%)}
+.alert.info{border-left-color:var(--info);background:linear-gradient(90deg,var(--info-soft),var(--card) 48%)}
 .alert-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
 .alert-title{font-weight:700;font-size:15px}
 .badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
@@ -97,19 +112,16 @@ h2 .count{background:var(--brand-soft);color:var(--brand);font-size:12px;font-we
 .badge.warning{background:var(--warning-soft);color:var(--warning)}
 .badge.info{background:var(--info-soft);color:var(--info)}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
-.explain{color:#374151;margin:6px 0 10px}
+.explain{color:var(--ink);opacity:.88;margin:6px 0 10px}
 .meta-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .meta-row b{color:var(--ink);font-weight:600}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.chip{background:#f3f4f6;color:#374151;font-size:12px;padding:3px 9px;border-radius:7px;font-weight:500}
+.chip{background:var(--chip);color:var(--chip-ink);font-size:12px;padding:3px 9px;border-radius:7px;font-weight:500}
 .chip.ev{background:var(--brand-soft);color:var(--brand)}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin-top:8px}
-.kv .item{font-size:13px} .kv .item span{display:block;color:var(--muted);font-size:11.5px;
-  text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
 table{width:100%;border-collapse:collapse}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;
   text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:11px 10px;border-bottom:1px solid #f1f2f6;vertical-align:top;font-size:13.5px}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
 tr:last-child td{border-bottom:none}
 .mono{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .cap{font-weight:500}
@@ -119,13 +131,14 @@ tr:last-child td{border-bottom:none}
 .titem{position:relative;padding:0 0 14px 6px}
 .titem:last-child{padding-bottom:0}
 .titem:before{content:"";position:absolute;left:-18px;top:5px;width:9px;height:9px;border-radius:50%;
-  background:#fff;border:2px solid var(--brand)}
-.titem.arrive:before{border-color:var(--ok)} .titem.depart:before{border-color:#9ca3af}
+  background:var(--card);border:2px solid var(--brand)}
+.titem.arrive:before{border-color:var(--ok)} .titem.depart:before{border-color:var(--muted)}
 .titem.dwell:before{border-color:var(--warning)} .titem.re_entry:before{border-color:var(--brand)}
 .ttype{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .tdesc{margin-top:1px}
+.dossier{padding:10px 0;border-bottom:1px solid var(--line)}
 .split{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
-footer{max-width:1200px;margin:0 auto;padding:8px 24px 32px;color:#9ca3af;font-size:12px}
+footer{max-width:1200px;margin:0 auto;padding:8px 24px 32px;color:var(--muted);font-size:12px;opacity:.8}
 @media (max-width:960px){.grid{grid-template-columns:repeat(2,1fr)} .split{grid-template-columns:1fr}}
 @media (max-width:560px){.grid{grid-template-columns:1fr} .wrap{padding:16px}}
 </style></head><body>
@@ -134,7 +147,10 @@ footer{max-width:1200px;margin:0 auto;padding:8px 24px 32px;color:#9ca3af;font-s
     <div class="logo">🛰️</div>
     <div><h1>Drone Security Analyst</h1><div class="tag">Patrol review · evidence-linked incident log</div></div>
   </div>
-  <div class="selector"><label for="scenario">Scenario</label><select id="scenario"></select></div>
+  <div class="ctrls">
+    <div class="selector"><label for="scenario">Scenario</label><select id="scenario"></select></div>
+    <button class="tbtn" id="themeBtn" title="Switch theme">🌙 Dark</button>
+  </div>
 </div></header>
 <div class="wrap">
   <div class="rangeline" id="meta"></div>
@@ -164,6 +180,16 @@ footer{max-width:1200px;margin:0 auto;padding:8px 24px 32px;color:#9ca3af;font-s
 <script>
 const RUNS = __DATA__;
 
+const root = document.documentElement;
+const themeBtn = document.getElementById('themeBtn');
+function setTheme(t){
+  root.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+  try { localStorage.setItem('droneTheme', t); } catch(e) {}
+}
+try { setTheme(localStorage.getItem('droneTheme') || 'dark'); } catch(e) { setTheme('dark'); }
+themeBtn.addEventListener('click', ()=> setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+
 const sel = document.getElementById('scenario');
 RUNS.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r.name;sel.appendChild(o);});
 
@@ -183,8 +209,7 @@ function titleOf(rule){return RULE_LABEL[rule] || humanize(rule);}
 function iconOf(cls){return CLASS_ICON[cls] || '•';}
 function entityName(e){
   if(!e) return 'Unknown entity';
-  const label = e.label || e.class || 'entity';
-  return esc(label);
+  return esc(e.label || e.class || 'entity');
 }
 function eventText(e){
   const d = e.details || {};
@@ -216,7 +241,7 @@ function render(){
 
   document.getElementById('alerts').innerHTML = alerts.length ? alerts.map(a=>{
     const sev = esc(a.severity || 'info');
-    const frames = (a.evidence_frame_ids || []);
+    const evidence = (a.evidence_frame_ids || []);
     return `<div class="alert ${sev}">
       <div class="alert-top">
         <div class="alert-title">${titleOf(a.rule)}</div>
@@ -229,7 +254,7 @@ function render(){
         <span>Entity <b>${entityName(a.entity)}</b></span>
         <span>Confidence <b>${Math.round((a.confidence||0)*100)}%</b></span>
       </div>
-      ${frames.length ? `<div class="chips">${frames.map(f=>`<span class="chip ev">frame ${esc(f)}</span>`).join('')}</div>` : ''}
+      ${evidence.length ? `<div class="chips">${evidence.map(f=>`<span class="chip ev">frame ${esc(f)}</span>`).join('')}</div>` : ''}
     </div>`;
   }).join('') : '<div class="empty">No alerts in this patrol window — no suspicious activity detected.</div>';
 
@@ -242,7 +267,7 @@ function render(){
   document.getElementById('tracks').innerHTML = tracks.length ? tracks.map(t=>{
     const a = t.attributes || {};
     const attrs = Object.entries(a).filter(([,v])=>v).map(([k,v])=>`<span class="chip">${esc(k)}: ${esc(v)}</span>`).join(' ');
-    return `<div style="padding:10px 0;border-bottom:1px solid #f1f2f6">
+    return `<div class="dossier">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
         <div style="font-weight:600">${iconOf(t.object_class)} ${esc(t.label)}</div>
         <span class="badge ok">${esc(t.object_class)}</span>
