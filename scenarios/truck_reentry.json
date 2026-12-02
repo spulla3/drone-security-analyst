@@ -1,0 +1,11 @@
+{
+  "name": "truck_reentry",
+  "telemetry_base": {"lat": 37.7751, "lon": -122.4188, "alt_m": 25.0, "heading_deg": 180.0, "battery_pct": 92.0},
+  "timeline": [
+    {"ts": "2026-01-01T09:00:00", "zone": "garage", "caption": "Frame 1: Blue Ford F150 enters garage area.", "objects": [{"class": "vehicle", "color": "blue", "model": "Ford F150", "label": "blue Ford F150"}]},
+    {"ts": "2026-01-01T09:01:00", "zone": "garage", "caption": "Frame 2: Blue Ford F150 parked at garage.", "objects": [{"class": "vehicle", "color": "blue", "model": "Ford F150", "label": "blue Ford F150"}]},
+    {"ts": "2026-01-01T09:10:00", "zone": "garage", "caption": "Frame 3: Garage is empty.", "objects": []},
+    {"ts": "2026-01-01T15:00:00", "zone": "garage", "caption": "Frame 4: Blue Ford F150 returns to garage.", "objects": [{"class": "vehicle", "color": "blue", "model": "Ford F150", "label": "blue Ford F150"}]},
+    {"ts": "2026-01-01T15:01:00", "zone": "garage", "caption": "Frame 5: Blue Ford F150 stationary at garage.", "objects": [{"class": "vehicle", "color": "blue", "model": "Ford F150", "label": "blue Ford F150"}]}
+  ]
+}

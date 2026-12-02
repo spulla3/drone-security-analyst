@@ -1,0 +1,11 @@
+{
+  "name": "night_loiter",
+  "telemetry_base": {"lat": 37.7749, "lon": -122.4194, "alt_m": 30.0, "heading_deg": 90.0, "battery_pct": 88.0},
+  "timeline": [
+    {"ts": "2026-01-01T00:00:00", "zone": "main_gate", "caption": "Frame 1: Empty main gate at night.", "objects": []},
+    {"ts": "2026-01-01T00:01:00", "zone": "main_gate", "caption": "Frame 2: Person loitering near main gate.", "objects": [{"class": "person", "label": "person in dark jacket"}]},
+    {"ts": "2026-01-01T00:02:00", "zone": "main_gate", "caption": "Frame 3: Same person still near main gate.", "objects": [{"class": "person", "label": "person in dark jacket"}]},
+    {"ts": "2026-01-01T00:03:30", "zone": "main_gate", "caption": "Frame 4: Person remains by the gate.", "objects": [{"class": "person", "label": "person in dark jacket"}]},
+    {"ts": "2026-01-01T00:05:00", "zone": "main_gate", "caption": "Frame 5: Person walks away from main gate.", "objects": [{"class": "person", "label": "person in dark jacket"}]}
+  ]
+}
