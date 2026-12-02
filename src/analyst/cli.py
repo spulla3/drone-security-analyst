@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from . import agent, index, pipeline
+from . import agent, dashboard, index, pipeline
 
 
 def main() -> None:
@@ -27,6 +27,10 @@ def main() -> None:
     q_p.add_argument("--end", default=None, help="End timestamp (ISO)")
     q_p.add_argument("--limit", type=int, default=20, help="Max rows")
 
+    d_p = sub.add_parser("dashboard", help="Generate local HTML dashboard from scenario outputs")
+    d_p.add_argument("runs", nargs="+", help="Run output directories (contain summary.json/alerts.json/...) ")
+    d_p.add_argument("--out", default="data/output/dashboard.html", help="Output HTML file")
+
     args = parser.parse_args()
     if args.cmd == "run":
         summary = pipeline.run_scenario(args.scenario, args.out, args.db)
@@ -48,6 +52,9 @@ def main() -> None:
         finally:
             conn.close()
         print(json.dumps({"count": len(rows), "frames": rows}, indent=2))
+    elif args.cmd == "dashboard":
+        out = dashboard.write_dashboard(args.out, args.runs)
+        print(json.dumps({"dashboard": str(out), "runs": args.runs}, indent=2))
 
 
 if __name__ == "__main__":
